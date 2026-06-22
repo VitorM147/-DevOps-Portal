@@ -1,0 +1,1 @@
+# ArgoCD Service - Microserviço responsável por geração de manifests ArgoCD

@@ -1,0 +1,1 @@
+# Pipeline Service - Microserviço que diagnóstica pipelines CI/CD

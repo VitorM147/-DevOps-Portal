@@ -1,0 +1,6 @@
+# Shared Dependencies
+pydantic==2.5.0
+boto3==1.34.0
+python-dateutil==2.8.2
+pytest==7.4.3
+pytest-mock==3.12.0

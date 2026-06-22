@@ -1,102 +1,76 @@
-# Navegador S3 - DPSP
+# Portal DevOps DPSP
 
-Ferramenta interativa para navegar, explorar e baixar arquivos de buckets S3 da AWS.
+Portal web self-service baseado em microservices que automatiza operações DevOps para o Grupo DPSP.
 
-Criado por **Vitor Moreira dos Santos**
+## Arquitetura
 
----
+O sistema é composto por microservices independentes:
 
-## O que faz
+### Backend Services (Python/FastAPI)
+- **gitlab_service** - Operações na API do GitLab (subgroups, repositories, access)
+- **ecr_service** - Operações ECR na AWS (repositories, lifecycle policies)
+- **argocd_service** - Geração de manifests ArgoCD
+- **orchestrator** - Coordenação de operações entre serviços
+- **approval_service** - Gerenciamento de aprovações via Microsoft Teams
+- **notification_service** - Envio de notificações aos usuários
+- **audit_service** - Registro de eventos de auditoria
+- **access_service** - Gerenciamento de permissões de acesso
+- **pipeline_service** - Diagnóstico de pipelines CI/CD
 
-- Lista todos os perfis AWS configurados na máquina
-- Permite selecionar a região AWS
-- Faz login SSO automaticamente (abre o navegador se necessário)
-- Lista todos os buckets S3 disponíveis para o perfil selecionado
-- Navega pelas pastas dos buckets de forma interativa
-- Baixa uma pasta inteira e compacta em arquivo (`.zip` ou `.tar.gz`)
-- Permite baixar arquivos individuais
+### Frontend (React/Next.js)
+- **frontend** - Interface web com autenticação Azure AD
 
----
+### Shared Components
+- **shared** - Modelos de dados, configurações e utilitários compartilhados
 
-## Pré-requisitos
+### Infrastructure
+- **infrastructure** - Templates CloudFormation/CDK para deployment AWS
 
-- **AWS CLI** instalado → https://aws.amazon.com/cli/
-- **Perfis SSO** configurados em `~/.aws/config`
-- Acesso ao AWS IAM Identity Center (SSO): `https://d-94672e7438.awsapps.com/start`
+## Configuração de Desenvolvimento
 
----
+### Backend Services
 
-## Arquivos
-
-| Arquivo | Sistema | Como usar |
-|---|---|---|
-| `download-s3.ps1` | Windows (PowerShell) | `.\download-s3.ps1` |
-| `download-s3.sh` | Linux / Mac / Git Bash | `bash download-s3.sh` |
-
----
-
-## Como usar
-
-### Windows (PowerShell)
-
-```powershell
-.\download-s3.ps1
+Cada microservice tem sua própria estrutura:
+```
+service_name/
+├── __init__.py
+├── requirements.txt
+├── pytest.ini
+└── tests/
+    └── __init__.py
 ```
 
-### Linux / Mac
+Para configurar um serviço:
+```bash
+cd service_name
+pip install -r requirements.txt
+pytest
+```
+
+### Frontend
 
 ```bash
-bash download-s3.sh
+cd frontend
+npm install
+npm run dev
 ```
 
----
+## Testes
 
-## Fluxo de uso
+Cada serviço inclui configuração de pytest com marcadores:
+- `unit`: Testes unitários
+- `integration`: Testes de integração  
+- `slow`: Testes demorados
 
-```
-1. Selecione a região AWS
-      ↓
-2. Selecione o perfil AWS (lista do ~/.aws/config)
-      ↓
-3. Login SSO automático (abre navegador se necessário)
-      ↓
-4. Lista de buckets disponíveis
-      ↓
-5. Navegue pelas pastas
-      ↓
-6. Digite D para baixar a pasta inteira (gera .zip ou .tar.gz)
-   ou escolha um arquivo individual para baixar
+Execute testes em um serviço:
+```bash
+cd service_name
+pytest -m unit
 ```
 
----
+## Requirements
 
-## Opções de navegação
-
-| Tecla | Ação |
-|---|---|
-| Número | Entrar na pasta ou selecionar arquivo |
-| `D` | Baixar pasta inteira compactada |
-| `V` | Voltar um nível |
-| `B` | Voltar para lista de buckets |
-| `0` | Sair |
-
----
-
-## Exemplo de uso
-
-```
-Região: sa-east-1 (São Paulo)
-Perfil: dpsp-sap-prd
-Bucket: offers-pricing-update
-  → clusterização/
-    → remessa/
-      → D (baixa tudo e gera .zip)
-```
-
----
-
-## Observações
-
-- O arquivo compactado é salvo na pasta onde o script foi executado
-- Para mais de 1000 objetos, o download usa paginação automática do AWS CLI
-- Perfis em verde na seleção indicam que a região bate com a selecionada
+Implementa os requisitos 11.1, 11.2 e 11.3:
+- 11.1: Sistema carrega configuração do S3
+- 11.2: Tokens e webhooks armazenados no AWS Secrets Manager  
+- 11.3: Validação de membership antes de permitir requests

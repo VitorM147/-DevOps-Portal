@@ -1,0 +1,1 @@
+# Shared components - Modelos de dados, utilitários e configurações compartilhadas
